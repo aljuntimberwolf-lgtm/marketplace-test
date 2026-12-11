@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 
 const categories = [
   "Vehicles",
@@ -36,6 +39,23 @@ const products = [
 ];
 
 export default function Home() {
+  const [selectedCategory, setSelectedCategory] = useState("All");
+
+  const filteredProducts =
+    selectedCategory === "All"
+      ? products
+      : products.filter(
+          (product) => product.category === selectedCategory
+        );
+
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const displayedProducts = filteredProducts.filter((product) =>
+    `${product.title} ${product.category} ${product.location}`
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase())
+  );
+
   return (
     <div className="min-h-screen bg-[#f5f6f8] text-gray-900">
       {/* Top navigation */}
@@ -56,6 +76,8 @@ export default function Home() {
             </span>
             <input
               type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search Marketplace"
               className="h-11 w-full rounded-full bg-[#f0f2f5] pl-11 pr-4 text-sm outline-none transition focus:bg-white focus:ring-2 focus:ring-blue-500"
             />
@@ -88,7 +110,12 @@ export default function Home() {
 
           <a
             href="#"
-            className="mt-7 flex items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 font-semibold text-[#1877f2]"
+            onClick={() => setSelectedCategory("All")}
+            className={`mt-7 flex items-center gap-3 rounded-xl px-4 py-3 font-semibold transition ${
+              selectedCategory === "All"
+                ? "bg-blue-50 text-[#1877f2]"
+                : "text-gray-600 hover:bg-gray-100"
+            }`}
           >
             <span className="text-xl">⌂</span>
             Browse all
@@ -109,16 +136,20 @@ export default function Home() {
 
           <div className="space-y-1">
             {categories.map((category, index) => (
-              <a
-                href="#"
+              <button
                 key={category}
-                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-950"
+                onClick={() => setSelectedCategory(category)}
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition ${
+                  selectedCategory === category
+                    ? "bg-blue-50 text-[#1877f2]"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-950"
+                }`}
               >
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-base">
                   {["🚗", "🏠", "👕", "🏷️", "📱", "🎬", "❤️", "🎁", "🌿", "🎨", "🛋️", "🧰", "🏡", "🎸", "📚", "🐾", "⚽", "🧸"][index]}
                 </span>
                 {category}
-              </a>
+              </button>
             ))}
           </div>
         </aside>
@@ -132,7 +163,7 @@ export default function Home() {
                   DISCOVER SOMETHING NEW
                 </p>
                 <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
-                  Today&apos;s picks
+                  {selectedCategory === "All" ? "Today's picks" : selectedCategory}
                 </h1>
                 <p className="mt-2 text-sm text-gray-500">
                   Find great deals from people in your community.
@@ -157,7 +188,7 @@ export default function Home() {
 
             {/* Product grid */}
             <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-              {products.map((product) => (
+              {displayedProducts.map((product) => (
                 <article
                   key={product.id}
                   className="group min-w-0 cursor-pointer"
@@ -193,6 +224,27 @@ export default function Home() {
                 </article>
               ))}
             </div>
+
+            {displayedProducts.length === 0 && (
+              <div className="py-20 text-center">
+                <div className="text-5xl">🔎</div>
+                <h2 className="mt-4 text-xl font-bold">
+                  No listings found
+                </h2>
+                <p className="mt-2 text-sm text-gray-500">
+                  Try another search or select a different category.
+                </p>
+                <button
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSelectedCategory("All");
+                  }}
+                  className="mt-5 rounded-full bg-[#1877f2] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
           </section>
         </main>
       </div>
