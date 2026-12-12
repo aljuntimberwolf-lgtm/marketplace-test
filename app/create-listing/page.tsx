@@ -2,6 +2,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 const categories = [
   "Vehicles",
@@ -25,6 +27,12 @@ const categories = [
 ];
 
 export default function CreateListingPage() {
+  const supabase = createClient();
+  const router = useRouter();
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
@@ -43,20 +51,63 @@ export default function CreateListingPage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    alert("Listing form is ready! Supabase publishing will be added next.");
+    if (!imageFile) {
+      setErrorMessage("Please upload a product photo.");
+      return;
+    }
 
-    console.log({
-      title,
-      description,
-      price,
-      category,
-      location,
-      sellerEmail,
-      imageFile,
-    });
+    try {
+      setIsSubmitting(true);
+      setErrorMessage("");
+
+      // 1. Upload image to Supabase Storage
+      const fileExt = imageFile.name.split(".").pop();
+      const fileName = `${crypto.randomUUID()}.${fileExt}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("listing-images")
+        .upload(fileName, imageFile, {
+          contentType: imageFile.type,
+        });
+
+      if (uploadError) throw uploadError;
+
+      // 2. Get public image URL
+      const { data: imageData } = supabase.storage
+        .from("listing-images")
+        .getPublicUrl(fileName);
+
+      // 3. Save listing to database
+      const { error: insertError } = await supabase
+        .from("listings")
+        .insert({
+          title,
+          description,
+          price: Number(price),
+          category,
+          location: location || "Davao City",
+          seller_email: sellerEmail,
+          image_url: imageData.publicUrl,
+        });
+
+      if (insertError) throw insertError;
+
+      alert("Your listing was published successfully!");
+
+      router.push("/");
+      router.refresh();
+
+    } catch (error) {
+      console.error("Publishing error:", error);
+      setErrorMessage(
+        error instanceof Error ? error.message : "Failed to publish listing."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -253,11 +304,16 @@ export default function CreateListingPage() {
               </p>
             </div>
 
+            {errorMessage && (
+              <p className="mb-4 text-sm text-red-600">{errorMessage}</p>
+            )}
+
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#1877f2] px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700"
+              disabled={isSubmitting}
+              className="w-full rounded-xl bg-[#1877f2] px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Publish listing
+              {isSubmitting ? "Publishing..." : "Publish listing"}
             </button>
 
             <p className="mt-3 text-center text-xs text-gray-400">

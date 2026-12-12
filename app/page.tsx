@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 const categories = [
   "Vehicles",
@@ -23,22 +24,40 @@ const categories = [
   "Toys & Games",
 ];
 
-const products = [
-  { id: 1, title: "Modern Mountain Bike", price: "₱8,500", location: "Davao City", category: "Vehicles", emoji: "🚲", color: "from-sky-100 to-blue-200" },
-  { id: 2, title: "Wireless Headphones", price: "₱1,250", location: "Davao City", category: "Electronics", emoji: "🎧", color: "from-violet-100 to-purple-200" },
-  { id: 3, title: "Comfortable Sofa", price: "₱6,000", location: "Digos City", category: "Home Goods", emoji: "🛋️", color: "from-amber-100 to-orange-200" },
-  { id: 4, title: "Casual Sneakers", price: "₱1,800", location: "Davao City", category: "Apparel", emoji: "👟", color: "from-rose-100 to-pink-200" },
-  { id: 5, title: "Digital Camera", price: "₱12,000", location: "Tagum City", category: "Electronics", emoji: "📷", color: "from-slate-100 to-gray-300" },
-  { id: 6, title: "Wooden Dining Set", price: "₱9,500", location: "Davao City", category: "Home Goods", emoji: "🪑", color: "from-orange-100 to-yellow-200" },
-  { id: 7, title: "Gaming Controller", price: "₱1,500", location: "Davao City", category: "Electronics", emoji: "🎮", color: "from-indigo-100 to-blue-200" },
-  { id: 8, title: "Women's Handbag", price: "₱950", location: "Panabo City", category: "Apparel", emoji: "👜", color: "from-pink-100 to-rose-200" },
-  { id: 9, title: "Outdoor Camping Tent", price: "₱3,200", location: "Davao City", category: "Garden & Outdoor", emoji: "⛺", color: "from-green-100 to-emerald-200" },
-  { id: 10, title: "Study Desk", price: "₱2,800", location: "Digos City", category: "Home Goods", emoji: "🪵", color: "from-yellow-100 to-amber-200" },
-  { id: 11, title: "Smart Watch", price: "₱2,100", location: "Davao City", category: "Electronics", emoji: "⌚", color: "from-cyan-100 to-sky-200" },
-  { id: 12, title: "Acoustic Guitar", price: "₱4,500", location: "Davao City", category: "Musical Instruments", emoji: "🎸", color: "from-amber-100 to-yellow-200" },
-];
-
 export default function Home() {
+  const [products, setProducts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchListings = async () => {
+      const supabase = createClient();
+
+      const { data, error } = await supabase
+        .from("listings")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Error fetching listings:", error);
+      } else {
+        setProducts(
+          (data || []).map((item) => ({
+            id: item.id,
+            title: item.title,
+            price: `₱${Number(item.price).toLocaleString("en-PH")}`,
+            location: item.location || "Location not specified",
+            category: item.category,
+            image_url: item.image_url,
+          }))
+        );
+      }
+
+      setLoading(false);
+    };
+
+    fetchListings();
+  }, []);
+
   const [selectedCategory, setSelectedCategory] = useState("All");
 
   const filteredProducts =
@@ -193,15 +212,23 @@ export default function Home() {
                   key={product.id}
                   className="group min-w-0 cursor-pointer"
                 >
-                  <div
-                    className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${product.color} transition duration-300 group-hover:-translate-y-1 group-hover:shadow-lg`}
-                  >
-                    <span className="text-7xl transition duration-300 group-hover:scale-110 sm:text-8xl">
-                      {product.emoji}
-                    </span>
+                  <div className="relative aspect-square overflow-hidden rounded-2xl bg-gray-100 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-lg">
+                    {product.image_url ? (
+                      <img
+                        src={product.image_url}
+                        alt={product.title}
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <span className="text-7xl">📦</span>
+                      </div>
+                    )}
+
                     <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-gray-600 shadow-sm">
                       {product.category}
                     </span>
+
                     <button
                       aria-label="Save listing"
                       className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-gray-600 shadow-sm transition hover:bg-white hover:text-red-500"
