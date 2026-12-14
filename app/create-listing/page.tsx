@@ -27,7 +27,6 @@ const categories = [
 ];
 
 export default function CreateListingPage() {
-  const supabase = createClient();
   const router = useRouter();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -61,6 +60,7 @@ export default function CreateListingPage() {
       setIsSubmitting(true);
       setErrorMessage("");
 
+      const supabase = createClient();
       const fileExt = imageFile.name.split(".").pop();
       const fileName = `${crypto.randomUUID()}.${fileExt}`;
 
