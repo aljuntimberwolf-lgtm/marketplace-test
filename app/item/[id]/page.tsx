@@ -10,35 +10,37 @@ type ListingPageProps = {
 
 export default function ListingDetailPage({ params }: ListingPageProps) {
   return (
-    <main className="min-h-screen bg-[#f5f6f8] text-gray-900">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-gray-200 bg-white">
-        <div className="mx-auto flex h-[68px] max-w-[1500px] items-center justify-between px-5 lg:px-8">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1877f2] text-2xl font-bold text-white">
-              F
+    <main className="min-h-screen bg-[#f0f2f5] text-gray-900">
+      <header className="sticky top-0 z-40 border-b border-gray-200/80 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-[1500px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1877f2] text-white shadow-sm">
+              <i className="fa-brands fa-facebook-f text-xl" aria-hidden="true" />
             </span>
-            <span className="text-xl font-bold tracking-tight">
+            <span className="text-xl font-bold tracking-tight text-[#1877f2]">
               Marketplace
             </span>
           </Link>
 
           <Link
             href="/"
-            className="rounded-full bg-gray-100 px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-200"
+            className="inline-flex items-center gap-2 rounded-full bg-gray-100 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-200"
           >
-            ← Back to Marketplace
+            <i className="fa-solid fa-arrow-left" aria-hidden="true" />
+            <span className="hidden sm:inline">Back to Marketplace</span>
+            <span className="sm:hidden">Back</span>
           </Link>
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1450px] px-4 py-8 sm:px-7 lg:px-10">
-        <div className="mb-6">
+      <div className="mx-auto max-w-[1450px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div className="mb-5">
           <Link
             href="/"
-            className="text-sm font-medium text-[#1877f2] hover:underline"
+            className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-[#1877f2]"
           >
-            ← Back to Marketplace
+            <i className="fa-solid fa-chevron-left text-xs" aria-hidden="true" />
+            Browse all listings
           </Link>
         </div>
 
@@ -52,20 +54,26 @@ export default function ListingDetailPage({ params }: ListingPageProps) {
 
 function ListingDetailFallback() {
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[1.5fr_0.8fr]">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.85fr)] lg:gap-8">
       <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
-        <div className="flex min-h-[350px] items-center justify-center rounded-xl bg-gray-100 sm:min-h-[550px]">
-          <p className="text-sm text-gray-400">Loading listing...</p>
+        <div className="flex min-h-[320px] animate-pulse items-center justify-center rounded-xl bg-gray-100 sm:min-h-[520px]">
+          <div className="text-center text-gray-400">
+            <i className="fa-regular fa-image text-4xl" aria-hidden="true" />
+            <p className="mt-3 text-sm">Loading listing...</p>
+          </div>
         </div>
       </section>
       <aside className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
-        <div className="h-6 w-24 rounded bg-gray-100" />
-        <div className="mt-4 h-8 w-3/4 rounded bg-gray-100" />
-        <div className="mt-3 h-10 w-40 rounded bg-gray-100" />
-        <div className="mt-6 space-y-3">
-          <div className="h-4 w-full rounded bg-gray-100" />
-          <div className="h-4 w-5/6 rounded bg-gray-100" />
-          <div className="h-4 w-2/3 rounded bg-gray-100" />
+        <div className="animate-pulse space-y-4">
+          <div className="h-6 w-24 rounded-full bg-gray-100" />
+          <div className="h-8 w-3/4 rounded bg-gray-100" />
+          <div className="h-10 w-40 rounded bg-gray-100" />
+          <div className="h-4 w-48 rounded bg-gray-100" />
+          <div className="border-t border-gray-100 pt-5 space-y-3">
+            <div className="h-4 w-full rounded bg-gray-100" />
+            <div className="h-4 w-5/6 rounded bg-gray-100" />
+            <div className="h-4 w-2/3 rounded bg-gray-100" />
+          </div>
         </div>
       </aside>
     </div>
@@ -100,20 +108,22 @@ async function ListingDetail({ params }: ListingPageProps) {
   });
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[1.5fr_0.8fr]">
-      <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
-        <div className="flex min-h-[350px] items-center justify-center overflow-hidden rounded-xl bg-gray-100 sm:min-h-[550px]">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.85fr)] lg:gap-8">
+      <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
+        <div className="flex min-h-[320px] items-center justify-center overflow-hidden rounded-xl bg-[#f7f8fa] sm:min-h-[560px]">
           {listing.image_url ? (
             <img
               src={listing.image_url}
               alt={listing.title}
-              className="max-h-[750px] w-full object-contain"
+              className="max-h-[72vh] w-full object-contain"
             />
           ) : (
-            <div className="py-20 text-center">
-              <div className="text-7xl">📷</div>
-              <p className="mt-3 text-sm text-gray-400">
-                No product image available
+            <div className="py-20 text-center text-gray-400">
+              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gray-100">
+                <i className="fa-regular fa-image text-3xl" aria-hidden="true" />
+              </div>
+              <p className="mt-4 text-sm font-medium text-gray-500">
+                No photo available
               </p>
             </div>
           )}
@@ -121,57 +131,73 @@ async function ListingDetail({ params }: ListingPageProps) {
       </section>
 
       <aside className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
-        <div className="border-b border-gray-100 pb-5">
-          <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#1877f2]">
+        <div className="border-b border-gray-100 pb-6">
+          <span className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#1877f2]">
+            <i className="fa-solid fa-tag text-[10px]" aria-hidden="true" />
             {listing.category}
           </span>
 
-          <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
             {listing.title}
           </h1>
 
-          <p className="mt-3 text-3xl font-bold text-gray-900">
+          <p className="mt-3 text-3xl font-bold tracking-tight text-gray-900">
             ₱{formattedPrice}
           </p>
 
-          <div className="mt-4 space-y-2 text-sm text-gray-500">
-            <p>📍 {listing.location || "Location not specified"}</p>
-            <p>Listed on {listedDate}</p>
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-500">
+            <p className="flex items-center gap-2">
+              <i className="fa-solid fa-location-dot text-gray-400" aria-hidden="true" />
+              <span>{listing.location || "Location not specified"}</span>
+            </p>
+            <p className="flex items-center gap-2">
+              <i className="fa-regular fa-clock text-gray-400" aria-hidden="true" />
+              <span>Listed on {listedDate}</span>
+            </p>
           </div>
         </div>
 
-        <section className="border-b border-gray-100 py-5">
-          <h2 className="text-base font-bold">Description</h2>
+        <section className="border-b border-gray-100 py-6">
+          <h2 className="flex items-center gap-2 text-base font-bold text-gray-900">
+            <i className="fa-solid fa-align-left text-sm text-[#1877f2]" aria-hidden="true" />
+            Description
+          </h2>
           <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-gray-600">
             {listing.description || "No description provided."}
           </p>
         </section>
 
-        <section className="border-b border-gray-100 py-5">
-          <h2 className="text-base font-bold">Seller Information</h2>
-          <div className="mt-3 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100 text-xl">
-              👤
+        <section className="border-b border-gray-100 py-6">
+          <h2 className="flex items-center gap-2 text-base font-bold text-gray-900">
+            <i className="fa-solid fa-circle-user text-sm text-[#1877f2]" aria-hidden="true" />
+            Seller information
+          </h2>
+          <div className="mt-4 flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-[#1877f2] ring-1 ring-blue-100">
+              <i className="fa-solid fa-user" aria-hidden="true" />
             </div>
-            <div>
-              <p className="text-sm font-semibold">Seller</p>
-              <p className="text-sm text-gray-500">{listing.seller_email}</p>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-gray-900">Marketplace seller</p>
+              <p className="truncate text-sm text-gray-500">{listing.seller_email}</p>
             </div>
           </div>
         </section>
 
-        <section className="pt-5">
-          <h2 className="text-lg font-bold">Message Seller</h2>
-          <p className="mt-1 text-sm text-gray-500">
-            Interested in this item? Send the seller a message.
-          </p>
-
-          <div className="mt-4">
-            <MessageSellerForm
-              listingId={listing.id}
-              sellerEmail={listing.seller_email}
-            />
+        <section className="pt-6">
+          <div className="mb-4">
+            <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900">
+              <i className="fa-solid fa-message text-sm text-[#1877f2]" aria-hidden="true" />
+              Message seller
+            </h2>
+            <p className="mt-1 text-sm text-gray-500">
+              Interested in this item? Send a message to the seller.
+            </p>
           </div>
+
+          <MessageSellerForm
+            listingId={listing.id}
+            sellerEmail={listing.seller_email}
+          />
         </section>
       </aside>
     </div>

@@ -1,5 +1,4 @@
-
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -21,7 +20,6 @@ export default function MessageSellerForm({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
     setSuccessMessage("");
     setErrorMessage("");
 
@@ -40,9 +38,7 @@ export default function MessageSellerForm({
 
     try {
       setIsSubmitting(true);
-
       const supabase = createClient();
-
       const { error } = await supabase.from("messages").insert({
         listing_id: listingId,
         buyer_email: trimmedEmail,
@@ -50,19 +46,13 @@ export default function MessageSellerForm({
         message: trimmedMessage,
       });
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
-      setSuccessMessage(
-        "Message sent successfully! The seller can now view your inquiry."
-      );
-
+      setSuccessMessage("Your message was sent. The seller can review your inquiry.");
       setBuyerEmail("");
       setMessage("");
     } catch (error) {
       console.error("Message submission error:", error);
-
       setErrorMessage(
         error instanceof Error
           ? error.message
@@ -80,20 +70,24 @@ export default function MessageSellerForm({
           htmlFor="buyerEmail"
           className="mb-2 block text-sm font-semibold text-gray-700"
         >
-          Your Email
+          Your email
         </label>
-
-        <input
-          id="buyerEmail"
-          type="email"
-          value={buyerEmail}
-          onChange={(e) => setBuyerEmail(e.target.value)}
-          placeholder="you@example.com"
-          required
-          maxLength={255}
-          disabled={isSubmitting}
-          className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-100"
-        />
+        <div className="relative">
+          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+            <i className="fa-solid fa-envelope" aria-hidden="true" />
+          </span>
+          <input
+            id="buyerEmail"
+            type="email"
+            value={buyerEmail}
+            onChange={(e) => setBuyerEmail(e.target.value)}
+            placeholder="you@example.com"
+            required
+            maxLength={255}
+            disabled={isSubmitting}
+            className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-gray-400 focus:border-[#1877f2] focus:ring-4 focus:ring-blue-50 disabled:bg-gray-100"
+          />
+        </div>
       </div>
 
       <div>
@@ -101,54 +95,64 @@ export default function MessageSellerForm({
           htmlFor="buyerMessage"
           className="mb-2 block text-sm font-semibold text-gray-700"
         >
-          Your Message
+          Message
         </label>
-
         <textarea
           id="buyerMessage"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Hi! Is this item still available?"
+          placeholder="Hi! Is this still available?"
           rows={5}
           required
           maxLength={2000}
           disabled={isSubmitting}
-          className="w-full resize-y rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-100"
+          className="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-gray-400 focus:border-[#1877f2] focus:ring-4 focus:ring-blue-50 disabled:bg-gray-100"
         />
-
-        <p className="mt-1 text-right text-xs text-gray-400">
-          {message.length}/2000 characters
+        <p className="mt-2 text-right text-xs text-gray-400">
+          {message.length}/2000
         </p>
       </div>
 
       {successMessage && (
         <div
           role="status"
-          className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700"
+          className="flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
         >
-          ✓ {successMessage}
+          <i className="fa-solid fa-circle-check mt-0.5" aria-hidden="true" />
+          <span>{successMessage}</span>
         </div>
       )}
 
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600"
+          className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
-          {errorMessage}
+          <i className="fa-solid fa-circle-exclamation mt-0.5" aria-hidden="true" />
+          <span>{errorMessage}</span>
         </div>
       )}
 
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full rounded-xl bg-[#1877f2] px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1877f2] px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#166fe5] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isSubmitting ? "Sending..." : "Send Message"}
+        {isSubmitting ? (
+          <>
+            <i className="fa-solid fa-circle-notch fa-spin" aria-hidden="true" />
+            Sending...
+          </>
+        ) : (
+          <>
+            <i className="fa-solid fa-paper-plane" aria-hidden="true" />
+            Send message
+          </>
+        )}
       </button>
 
       <p className="text-center text-xs text-gray-400">
-        Your inquiry will be saved in our marketplace database.
+        Your message is saved securely for this listing.
       </p>
     </form>
   );
