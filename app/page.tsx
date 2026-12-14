@@ -1,5 +1,7 @@
+
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -24,9 +26,20 @@ const categories = [
   "Toys & Games",
 ];
 
+type Product = {
+  id: string;
+  title: string;
+  price: string;
+  location: string;
+  category: string;
+  image_url: string | null;
+};
+
 export default function Home() {
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const fetchListings = async () => {
@@ -58,16 +71,12 @@ export default function Home() {
     fetchListings();
   }, []);
 
-  const [selectedCategory, setSelectedCategory] = useState("All");
-
   const filteredProducts =
     selectedCategory === "All"
       ? products
       : products.filter(
           (product) => product.category === selectedCategory
         );
-
-  const [searchQuery, setSearchQuery] = useState("");
 
   const displayedProducts = filteredProducts.filter((product) =>
     `${product.title} ${product.category} ${product.location}`
@@ -80,19 +89,20 @@ export default function Home() {
       {/* Top navigation */}
       <header className="sticky top-0 z-30 border-b border-gray-200 bg-white">
         <div className="flex h-[68px] items-center gap-5 px-5 lg:px-8">
-          <a href="/" className="flex shrink-0 items-center gap-2">
+          <Link href="/" className="flex shrink-0 items-center gap-2">
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1877f2] text-2xl font-bold text-white">
               F
             </span>
             <span className="hidden text-xl font-bold tracking-tight sm:block">
               Marketplace
             </span>
-          </a>
+          </Link>
 
           <div className="relative ml-2 max-w-xl flex-1">
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
               ⌕
             </span>
+
             <input
               type="search"
               value={searchQuery}
@@ -103,16 +113,31 @@ export default function Home() {
           </div>
 
           <nav className="ml-auto flex items-center gap-2">
-            <a href="#" className="hidden rounded-full px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 md:block">
+            <button
+              onClick={() => setSelectedCategory("All")}
+              className="hidden rounded-full px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 md:block"
+            >
               Browse
-            </a>
-            <a href="#" className="rounded-full bg-[#1877f2] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
+            </button>
+
+            <Link
+              href="/create-listing"
+              className="rounded-full bg-[#1877f2] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+            >
               + Create listing
-            </a>
-            <button aria-label="Messages" className="hidden h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-lg hover:bg-gray-200 sm:flex">
+            </Link>
+
+            <button
+              aria-label="Messages"
+              className="hidden h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-lg hover:bg-gray-200 sm:flex"
+            >
               ✉
             </button>
-            <button aria-label="Profile" className="hidden h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-lg hover:bg-gray-200 sm:flex">
+
+            <button
+              aria-label="Profile"
+              className="hidden h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-lg hover:bg-gray-200 sm:flex"
+            >
               👤
             </button>
           </nav>
@@ -122,15 +147,17 @@ export default function Home() {
       <div className="mx-auto flex max-w-[1600px]">
         {/* Sidebar */}
         <aside className="sticky top-[68px] hidden h-[calc(100vh-68px)] w-[260px] shrink-0 overflow-y-auto border-r border-gray-200 bg-white px-5 py-7 lg:block">
-          <h2 className="text-2xl font-bold tracking-tight">Marketplace</h2>
+          <h2 className="text-2xl font-bold tracking-tight">
+            Marketplace
+          </h2>
+
           <p className="mt-1 text-sm text-gray-500">
             Discover something great.
           </p>
 
-          <a
-            href="#"
+          <button
             onClick={() => setSelectedCategory("All")}
-            className={`mt-7 flex items-center gap-3 rounded-xl px-4 py-3 font-semibold transition ${
+            className={`mt-7 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left font-semibold transition ${
               selectedCategory === "All"
                 ? "bg-blue-50 text-[#1877f2]"
                 : "text-gray-600 hover:bg-gray-100"
@@ -138,15 +165,15 @@ export default function Home() {
           >
             <span className="text-xl">⌂</span>
             Browse all
-          </a>
+          </button>
 
-          <a
-            href="#"
+          <Link
+            href="/create-listing"
             className="mt-2 flex items-center gap-3 rounded-xl px-4 py-3 font-medium text-gray-600 transition hover:bg-gray-100"
           >
             <span className="text-xl">＋</span>
             Create new listing
-          </a>
+          </Link>
 
           <div className="mb-3 mt-9 flex items-center justify-between">
             <h3 className="font-bold">Categories</h3>
@@ -165,8 +192,30 @@ export default function Home() {
                 }`}
               >
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-base">
-                  {["🚗", "🏠", "👕", "🏷️", "📱", "🎬", "❤️", "🎁", "🌿", "🎨", "🛋️", "🧰", "🏡", "🎸", "📚", "🐾", "⚽", "🧸"][index]}
+                  {
+                    [
+                      "🚗",
+                      "🏠",
+                      "👕",
+                      "🏷️",
+                      "📱",
+                      "🎬",
+                      "❤️",
+                      "🎁",
+                      "🌿",
+                      "🎨",
+                      "🛋️",
+                      "🧰",
+                      "🏡",
+                      "🎸",
+                      "📚",
+                      "🐾",
+                      "⚽",
+                      "🧸",
+                    ][index]
+                  }
                 </span>
+
                 {category}
               </button>
             ))}
@@ -181,13 +230,18 @@ export default function Home() {
                 <p className="text-sm font-semibold text-[#1877f2]">
                   DISCOVER SOMETHING NEW
                 </p>
+
                 <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
-                  {selectedCategory === "All" ? "Today's picks" : selectedCategory}
+                  {selectedCategory === "All"
+                    ? "Today's picks"
+                    : selectedCategory}
                 </h1>
+
                 <p className="mt-2 text-sm text-gray-500">
                   Find great deals from people in your community.
                 </p>
               </div>
+
               <span className="rounded-full bg-white px-4 py-2 text-sm font-medium text-gray-500 shadow-sm">
                 📍 Davao Region
               </span>
@@ -195,10 +249,26 @@ export default function Home() {
 
             {/* Mobile category shortcuts */}
             <div className="mb-6 flex gap-2 overflow-x-auto pb-2 lg:hidden">
+              <button
+                onClick={() => setSelectedCategory("All")}
+                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium ${
+                  selectedCategory === "All"
+                    ? "border-blue-500 bg-blue-50 text-blue-600"
+                    : "border-gray-200 bg-white text-gray-600"
+                }`}
+              >
+                All
+              </button>
+
               {categories.slice(0, 8).map((category) => (
                 <button
                   key={category}
-                  className="shrink-0 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 hover:border-blue-300 hover:text-blue-600"
+                  onClick={() => setSelectedCategory(category)}
+                  className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition ${
+                    selectedCategory === category
+                      ? "border-blue-500 bg-blue-50 text-blue-600"
+                      : "border-gray-200 bg-white text-gray-600 hover:border-blue-300 hover:text-blue-600"
+                  }`}
                 >
                   {category}
                 </button>
@@ -206,61 +276,89 @@ export default function Home() {
             </div>
 
             {/* Product grid */}
-            <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-              {displayedProducts.map((product) => (
-                <article
-                  key={product.id}
-                  className="group min-w-0 cursor-pointer"
-                >
-                  <div className="relative aspect-square overflow-hidden rounded-2xl bg-gray-100 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-lg">
-                    {product.image_url ? (
-                      <img
-                        src={product.image_url}
-                        alt={product.title}
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center">
-                        <span className="text-7xl">📦</span>
-                      </div>
-                    )}
+            {loading ? (
+              <div className="py-20 text-center">
+                <p className="text-gray-500">Loading marketplace listings...</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+                {displayedProducts.map((product) => (
+                  <article
+                    key={product.id}
+                    className="group min-w-0"
+                  >
+                    {/* Product image */}
+                    <div className="relative">
+                      <Link
+                        href={`/item/${product.id}`}
+                        className="block"
+                        aria-label={`View ${product.title}`}
+                      >
+                        <div className="relative aspect-square overflow-hidden rounded-2xl bg-gray-100 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-lg">
+                          {product.image_url ? (
+                            <img
+                              src={product.image_url}
+                              alt={product.title}
+                              className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center">
+                              <span className="text-7xl">📦</span>
+                            </div>
+                          )}
 
-                    <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-gray-600 shadow-sm">
-                      {product.category}
-                    </span>
+                          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-gray-600 shadow-sm">
+                            {product.category}
+                          </span>
+                        </div>
+                      </Link>
 
-                    <button
-                      aria-label="Save listing"
-                      className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-gray-600 shadow-sm transition hover:bg-white hover:text-red-500"
+                      {/* Save button - visual only for now */}
+                      <button
+                        type="button"
+                        aria-label="Save listing"
+                        onClick={(e) => e.stopPropagation()}
+                        className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-gray-600 shadow-sm transition hover:bg-white hover:text-red-500"
+                      >
+                        ♡
+                      </button>
+                    </div>
+
+                    {/* Product information */}
+                    <Link
+                      href={`/item/${product.id}`}
+                      className="block rounded-lg px-1 pt-3 focus-visible:outline-2 focus-visible:outline-blue-500"
                     >
-                      ♡
-                    </button>
-                  </div>
+                      <p className="text-lg font-bold tracking-tight">
+                        {product.price}
+                      </p>
 
-                  <div className="px-1 pt-3">
-                    <p className="text-lg font-bold tracking-tight">
-                      {product.price}
-                    </p>
-                    <h2 className="mt-1 truncate text-sm font-medium text-gray-800">
-                      {product.title}
-                    </h2>
-                    <p className="mt-1 text-xs text-gray-500">
-                      {product.location}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
+                      <h2 className="mt-1 truncate text-sm font-medium text-gray-800">
+                        {product.title}
+                      </h2>
 
-            {displayedProducts.length === 0 && (
+                      <p className="mt-1 text-xs text-gray-500">
+                        {product.location}
+                      </p>
+                    </Link>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            {/* Empty state */}
+            {!loading && displayedProducts.length === 0 && (
               <div className="py-20 text-center">
                 <div className="text-5xl">🔎</div>
+
                 <h2 className="mt-4 text-xl font-bold">
                   No listings found
                 </h2>
+
                 <p className="mt-2 text-sm text-gray-500">
                   Try another search or select a different category.
                 </p>
+
                 <button
                   onClick={() => {
                     setSearchQuery("");
