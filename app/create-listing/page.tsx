@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -28,6 +28,7 @@ const categories = [
 
 export default function CreateListingPage() {
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -86,6 +87,17 @@ export default function CreateListingPage() {
 
       if (insertError) throw insertError;
 
+      formRef.current?.reset();
+      setTitle("");
+      setDescription("");
+      setPrice("");
+      setCategory("");
+      setLocation("");
+      setSellerEmail("");
+      setImagePreview("");
+      setImageFile(null);
+      setErrorMessage("");
+
       router.push("/");
       router.refresh();
     } catch (error) {
@@ -137,6 +149,7 @@ export default function CreateListingPage() {
 
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
           <form
+            ref={formRef}
             onSubmit={handleSubmit}
             className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7"
           >
