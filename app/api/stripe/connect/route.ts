@@ -15,10 +15,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const configuredAppUrl = process.env.APP_URL;
+
+    if (!configuredAppUrl) {
+      throw new Error("Missing APP_URL environment variable.");
+    }
+
+    const appUrl = configuredAppUrl.replace(/\/+$/, "");
+
+    // Check whether this seller already has a connected account.
     const { data: existingAccount, error: lookupError } =
       await supabaseAdmin
         .from("seller_accounts")
-        .select("stripe_account_id")
+        .select("id, stripe_account_id")
         .eq("seller_email", email)
         .maybeSingle();
 
@@ -28,6 +37,7 @@ export async function POST(request: NextRequest) {
 
     let accountId = existingAccount?.stripe_account_id;
 
+    // Create a Stripe account if one does not exist.
     if (!accountId) {
       const account = await stripe.accounts.create({
         type: "standard",
@@ -39,25 +49,38 @@ export async function POST(request: NextRequest) {
 
       accountId = account.id;
 
-      const { error: insertError } = await supabaseAdmin
-        .from("seller_accounts")
-        .insert({
-          seller_email: email,
-          stripe_account_id: accountId,
-        });
+      // Save the connected account ID in Supabase.
+      const { error: saveError } = existingAccount
+        ? await supabaseAdmin
+            .from("seller_accounts")
+            .update({
+              stripe_account_id: accountId,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", existingAccount.id)
+        : await supabaseAdmin
+            .from("seller_accounts")
+            .insert({
+              seller_email: email,
+              stripe_account_id: accountId,
+            });
 
-      if (insertError) {
-        await stripe.accounts.del(accountId);
-        throw insertError;
+      if (saveError) {
+        // Clean up the newly created Stripe account if saving fails.
+        try {
+          await stripe.accounts.del(accountId);
+        } catch (cleanupError) {
+          console.error(
+            "Stripe account cleanup error:",
+            cleanupError
+          );
+        }
+
+        throw saveError;
       }
     }
 
-    const appUrl = process.env.APP_URL;
-
-    if (!appUrl) {
-      throw new Error("Missing APP_URL environment variable.");
-    }
-
+    // Generate Stripe-hosted onboarding link.
     const accountLink = await stripe.accountLinks.create({
       account: accountId,
       refresh_url: `${appUrl}/connect/refresh`,
