@@ -1,8 +1,11 @@
-﻿import { Suspense } from "react";
+﻿
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import MessageSellerForm from "./message-seller-form";
+import BuyNowButton from "./buy-now-button";
 
 type ListingPageProps = {
   params: Promise<{ id: string }>;
@@ -87,7 +90,7 @@ async function ListingDetail({ params }: ListingPageProps) {
   const { data: listing, error } = await supabase
     .from("listings")
     .select(
-      "id, title, description, price, category, location, seller_email, image_url, created_at"
+      "id, title, description, price, category, location, seller_email, image_url, created_at, status"
     )
     .eq("id", id)
     .single();
@@ -95,6 +98,30 @@ async function ListingDetail({ params }: ListingPageProps) {
   if (error || !listing) {
     notFound();
   }
+
+  // Check whether this seller has connected a Stripe account.
+  const sellerEmail = listing.seller_email.trim().toLowerCase();
+
+  const { data: sellerAccount, error: sellerError } =
+    await supabaseAdmin
+      .from("seller_accounts")
+      .select(
+        "stripe_account_id, details_submitted, charges_enabled, onboarding_status"
+      )
+      .eq("seller_email", sellerEmail)
+      .maybeSingle();
+
+  if (sellerError) {
+    console.error("Seller account lookup failed:", sellerError);
+  }
+
+  // Show Buy Now when a connected account has submitted its onboarding details.
+  // Stripe will determine whether the account can actually accept the payment.
+  const canShowBuyNow = Boolean(
+    sellerAccount?.stripe_account_id &&
+    sellerAccount.details_submitted &&
+    listing.status === "available"
+  );
 
   const formattedPrice = Number(listing.price).toLocaleString("en-PH", {
     minimumFractionDigits: 2,
@@ -182,6 +209,26 @@ async function ListingDetail({ params }: ListingPageProps) {
             </div>
           </div>
         </section>
+
+        {listing.status === "sold" ? (
+          <section className="mt-6 rounded-lg bg-gray-100 p-4 text-center">
+            <p className="font-semibold text-gray-700">This item has been sold.</p>
+          </section>
+        ) : canShowBuyNow ? (
+          <BuyNowButton
+            listingId={listing.id}
+            listingStatus={listing.status}
+          />
+        ) : (
+          <section className="mt-6 rounded-lg border border-gray-200 bg-gray-50 p-4">
+            <p className="text-sm font-medium text-gray-700">
+              Online checkout is not available for this seller yet.
+            </p>
+            <p className="mt-1 text-xs text-gray-500">
+              The seller needs to complete Stripe Connect onboarding.
+            </p>
+          </section>
+        )}
 
         <section className="pt-6">
           <div className="mb-4">
