@@ -1,7 +1,7 @@
-
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 
 export default function ConnectPage() {
   const [email, setEmail] = useState("");
@@ -57,88 +57,130 @@ export default function ConnectPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-100 px-4 py-12">
-      <div className="mx-auto max-w-lg">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-gray-900">
-            Connect Your Stripe Account
-          </h1>
-
-          <p className="mt-3 text-gray-600">
-            Connect your Stripe account to start accepting payments
-            for your marketplace listings.
-          </p>
+    <main className="min-h-screen bg-[#f0f2f5] px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mx-auto max-w-2xl">
+        <div className="mb-6">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-[#1877f2]"
+          >
+            <i className="fa-solid fa-arrow-left text-xs" aria-hidden="true" />
+            Back to Marketplace
+          </Link>
         </div>
 
-        <div className="rounded-2xl bg-white p-8 shadow-sm">
-          <div className="mb-6 rounded-xl bg-indigo-50 p-5">
-            <div className="mb-2 text-lg font-semibold text-indigo-900">
-              Secure payments with Stripe
+        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+          <div className="border-b border-gray-100 bg-gradient-to-br from-[#1877f2] to-[#1666d1] px-6 py-8 text-white sm:px-8">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
+              <i className="fa-brands fa-stripe-s text-2xl" aria-hidden="true" />
             </div>
-
-            <p className="text-sm leading-6 text-indigo-800">
-              Stripe will securely handle your seller onboarding.
-              You will be redirected to Stripe to provide the
-              required account information.
+            <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-blue-100">
+              Seller payouts
+            </p>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+              Connect with Stripe
+            </h1>
+            <p className="mt-3 max-w-lg text-sm leading-6 text-blue-50/95">
+              Connect your account to accept payments for your listings. Onboarding is hosted securely by Stripe.
             </p>
           </div>
 
-          <form onSubmit={handleConnect} className="space-y-5">
-            <div>
-              <label
-                htmlFor="email"
-                className="mb-2 block text-sm font-medium text-gray-700"
-              >
-                Seller Email Address
-              </label>
-
-              <input
-                id="email"
-                type="email"
-                required
-                autoComplete="email"
-                placeholder="seller@example.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                disabled={loading}
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:bg-gray-100"
-              />
-
-              <p className="mt-2 text-xs text-gray-500">
-                Use the same email address you entered when
-                creating your marketplace listings.
-              </p>
+          <div className="grid gap-0 divide-y divide-gray-100 border-b border-gray-100 bg-gray-50/70 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="px-5 py-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Step 1</p>
+              <p className="mt-1 text-sm font-medium text-gray-800">Enter seller email</p>
             </div>
+            <div className="px-5 py-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Step 2</p>
+              <p className="mt-1 text-sm font-medium text-gray-800">Complete Stripe form</p>
+            </div>
+            <div className="px-5 py-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Step 3</p>
+              <p className="mt-1 text-sm font-medium text-gray-800">Start selling</p>
+            </div>
+          </div>
 
-            {error && (
-              <div
-                role="alert"
-                className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
-              >
-                {error}
+          <div className="px-6 py-6 sm:px-8 sm:py-8">
+            <div className="mb-6 rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+              <div className="flex gap-3">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-[#1877f2]">
+                  <i className="fa-solid fa-shield-halved text-sm" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-gray-900">Secure, Stripe-hosted onboarding</p>
+                  <p className="mt-1 text-sm leading-6 text-gray-600">
+                    We never see your banking details. Stripe handles verification and payouts.
+                  </p>
+                </div>
               </div>
-            )}
+            </div>
 
-            <button
-              type="submit"
-              disabled={loading || !email.trim()}
-              className="w-full rounded-lg bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {loading ? "Connecting to Stripe..." : "Connect with Stripe"}
-            </button>
-          </form>
+            <form onSubmit={handleConnect} className="space-y-5">
+              <div>
+                <label
+                  htmlFor="email"
+                  className="mb-2 block text-sm font-semibold text-gray-800"
+                >
+                  Seller email address
+                </label>
 
-          <div className="mt-6 border-t border-gray-100 pt-5 text-center">
-            <p className="text-xs leading-5 text-gray-500">
-              Your payment information is handled securely by Stripe.
-              Your marketplace does not store your banking credentials.
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                    <i className="fa-solid fa-envelope" aria-hidden="true" />
+                  </span>
+                  <input
+                    id="email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    inputMode="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    disabled={loading}
+                    className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#1877f2] focus:ring-4 focus:ring-blue-50 disabled:bg-gray-100"
+                  />
+                </div>
+
+                <p className="mt-2 text-xs leading-5 text-gray-500">
+                  Use the same email you used on your marketplace listings so buyers can purchase your items.
+                </p>
+              </div>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                >
+                  <i className="fa-solid fa-circle-exclamation mt-0.5" aria-hidden="true" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading || !email.trim()}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1877f2] px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#166fe5] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? (
+                  <>
+                    <i className="fa-solid fa-circle-notch fa-spin" aria-hidden="true" />
+                    Connecting to Stripe...
+                  </>
+                ) : (
+                  <>
+                    <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
+                    Continue to Stripe
+                  </>
+                )}
+              </button>
+            </form>
+
+            <p className="mt-5 text-center text-xs leading-5 text-gray-400">
+              By continuing, you&apos;ll be redirected to Stripe to complete onboarding.
             </p>
           </div>
         </div>
-
-        <p className="mt-6 text-center text-sm text-gray-500">
-          Marketplace Seller Payments
-        </p>
       </div>
     </main>
   );

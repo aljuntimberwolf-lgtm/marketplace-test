@@ -85,41 +85,71 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[#f0f2f5] text-gray-900">
       <header className="sticky top-0 z-40 border-b border-gray-200/80 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-3 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex shrink-0 items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1877f2] text-white shadow-sm">
-              <i className="fa-brands fa-facebook-f text-xl" aria-hidden="true" />
-            </span>
-            <span className="hidden text-xl font-bold tracking-tight text-[#1877f2] sm:block">
-              Marketplace
-            </span>
-          </Link>
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center gap-3">
+            <Link href="/" className="flex shrink-0 items-center gap-2.5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1877f2] text-white shadow-sm">
+                <i className="fa-brands fa-facebook-f text-xl" aria-hidden="true" />
+              </span>
+              <span className="hidden text-xl font-bold tracking-tight text-[#1877f2] sm:block">
+                Marketplace
+              </span>
+            </Link>
 
-          <div className="relative mx-auto w-full max-w-xl">
-            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
-              <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
-            </span>
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search Marketplace"
-              aria-label="Search listings"
-              className="h-10 w-full rounded-full border border-transparent bg-[#f0f2f5] pl-11 pr-4 text-sm outline-none transition placeholder:text-gray-500 focus:border-blue-200 focus:bg-white focus:ring-4 focus:ring-blue-50"
-            />
+            <div className="relative hidden w-full max-w-xl md:mx-auto md:block">
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+              </span>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search Marketplace"
+                aria-label="Search listings"
+                className="h-10 w-full rounded-full border border-transparent bg-[#f0f2f5] pl-11 pr-4 text-sm outline-none transition placeholder:text-gray-500 focus:border-blue-200 focus:bg-white focus:ring-4 focus:ring-blue-50"
+              />
+            </div>
+
+            <div className="ml-auto flex items-center gap-2">
+              <Link
+                href="/connect"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#635bff] ring-1 ring-gray-200 transition hover:bg-gray-50 sm:hidden"
+                aria-label="Seller payouts"
+                title="Seller payouts"
+              >
+                <i className="fa-brands fa-stripe-s" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/connect"
+                className="hidden h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-gray-700 ring-1 ring-gray-200 transition hover:bg-gray-50 sm:inline-flex"
+              >
+                <i className="fa-brands fa-stripe-s text-[#635bff]" aria-hidden="true" />
+                <span>Seller payouts</span>
+              </Link>
+              <Link
+                href="/create-listing"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#1877f2] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#166fe5] active:scale-[0.98]"
+              >
+                <i className="fa-solid fa-plus" aria-hidden="true" />
+                <span className="hidden sm:inline">Create listing</span>
+                <span className="sm:hidden">Sell</span>
+              </Link>
+            </div>
           </div>
 
-          <div className="ml-auto flex items-center gap-2">
-            <Link
-              href="/create-listing"
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-[#1877f2] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#166fe5] active:scale-[0.98]"
-            >
-              <i className="fa-solid fa-plus" aria-hidden="true" />
-              <span className="hidden sm:inline">Create listing</span>
-              <span className="sm:hidden">Sell</span>
-            </Link>
-            <div className="hidden h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 sm:flex">
-              <i className="fa-solid fa-user" aria-hidden="true" />
+          <div className="pb-3 md:hidden">
+            <div className="relative">
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+              </span>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search Marketplace"
+                aria-label="Search listings"
+                className="h-10 w-full rounded-full border border-transparent bg-[#f0f2f5] pl-11 pr-4 text-sm outline-none transition placeholder:text-gray-500 focus:border-blue-200 focus:bg-white focus:ring-4 focus:ring-blue-50"
+              />
             </div>
           </div>
         </div>
@@ -163,6 +193,16 @@ export default function Home() {
                 <i className="fa-solid fa-circle-plus" aria-hidden="true" />
               </span>
               Create new listing
+            </Link>
+
+            <Link
+              href="/connect"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] font-medium text-gray-700 transition hover:bg-gray-100"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-700">
+                <i className="fa-brands fa-stripe-s" aria-hidden="true" />
+              </span>
+              Seller payouts
             </Link>
           </div>
 

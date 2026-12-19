@@ -130,6 +130,15 @@ async function SuccessContent({ searchParams }: SuccessPageProps) {
       )}
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        {!paid && sessionId && (
+          <Link
+            href={`/checkout/success?session_id=${encodeURIComponent(sessionId)}${listingId ? `&listing_id=${encodeURIComponent(listingId)}` : ""}`}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-gray-700 ring-1 ring-gray-200 transition hover:bg-gray-50"
+          >
+            <i className="fa-solid fa-rotate-right" aria-hidden="true" />
+            Refresh status
+          </Link>
+        )}
         {listingId && (
           <Link
             href={`/item/${listingId}`}

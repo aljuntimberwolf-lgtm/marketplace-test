@@ -237,8 +237,18 @@ async function ListingDetail({ params, searchParams }: ListingPageProps) {
         </section>
 
         {listing.status === "sold" ? (
-          <section className="mt-6 rounded-lg bg-gray-100 p-4 text-center">
-            <p className="font-semibold text-gray-700">This item has been sold.</p>
+          <section className="mt-6 rounded-2xl border border-green-200 bg-green-50 p-5">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
+                <i className="fa-solid fa-circle-check" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="font-semibold text-green-900">This item has been sold</p>
+                <p className="mt-1 text-sm text-green-800/80">
+                  This listing is no longer available for purchase.
+                </p>
+              </div>
+            </div>
           </section>
         ) : canShowBuyNow ? (
           <BuyNowButton
@@ -246,13 +256,20 @@ async function ListingDetail({ params, searchParams }: ListingPageProps) {
             listingStatus={listing.status}
           />
         ) : (
-          <section className="mt-6 rounded-lg border border-gray-200 bg-gray-50 p-4">
-            <p className="text-sm font-medium text-gray-700">
-              Online checkout is not available for this seller yet.
-            </p>
-            <p className="mt-1 text-xs text-gray-500">
-              The seller needs to complete Stripe Connect onboarding.
-            </p>
+          <section className="mt-6 rounded-2xl border border-gray-200 bg-gray-50 p-5">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-gray-500 ring-1 ring-gray-200">
+                <i className="fa-solid fa-store-slash" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-gray-800">
+                  Online checkout unavailable
+                </p>
+                <p className="mt-1 text-sm leading-6 text-gray-500">
+                  This seller hasn&apos;t completed Stripe onboarding yet. You can still message them below.
+                </p>
+              </div>
+            </div>
           </section>
         )}
 

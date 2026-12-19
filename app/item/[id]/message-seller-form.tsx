@@ -68,7 +68,7 @@ export default function MessageSellerForm({
       <div>
         <label
           htmlFor="buyerEmail"
-          className="mb-2 block text-sm font-semibold text-gray-700"
+          className="mb-2 block text-sm font-semibold text-gray-800"
         >
           Your email
         </label>
@@ -82,35 +82,37 @@ export default function MessageSellerForm({
             value={buyerEmail}
             onChange={(e) => setBuyerEmail(e.target.value)}
             placeholder="you@example.com"
+            autoComplete="email"
+            inputMode="email"
             required
             maxLength={255}
             disabled={isSubmitting}
-            className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm outline-none transition placeholder:text-gray-400 focus:border-[#1877f2] focus:ring-4 focus:ring-blue-50 disabled:bg-gray-100"
+            className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#1877f2] focus:ring-4 focus:ring-blue-50 disabled:bg-gray-100"
           />
         </div>
       </div>
 
       <div>
-        <label
-          htmlFor="buyerMessage"
-          className="mb-2 block text-sm font-semibold text-gray-700"
-        >
-          Message
-        </label>
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <label
+            htmlFor="buyerMessage"
+            className="block text-sm font-semibold text-gray-800"
+          >
+            Message
+          </label>
+          <span className="text-xs text-gray-400">{message.length}/2000</span>
+        </div>
         <textarea
           id="buyerMessage"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Hi! Is this still available?"
+          placeholder="Hi! Is this still available? I'd like to know more."
           rows={5}
           required
           maxLength={2000}
           disabled={isSubmitting}
-          className="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-gray-400 focus:border-[#1877f2] focus:ring-4 focus:ring-blue-50 disabled:bg-gray-100"
+          className="w-full resize-y rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm leading-6 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#1877f2] focus:ring-4 focus:ring-blue-50 disabled:bg-gray-100"
         />
-        <p className="mt-2 text-right text-xs text-gray-400">
-          {message.length}/2000
-        </p>
       </div>
 
       {successMessage && (
@@ -136,7 +138,7 @@ export default function MessageSellerForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1877f2] px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#166fe5] disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1877f2] px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#166fe5] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting ? (
           <>
@@ -151,7 +153,7 @@ export default function MessageSellerForm({
         )}
       </button>
 
-      <p className="text-center text-xs text-gray-400">
+      <p className="text-center text-xs leading-5 text-gray-400">
         Your message is saved securely for this listing.
       </p>
     </form>
