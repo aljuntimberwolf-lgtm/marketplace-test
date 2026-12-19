@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
           },
         ],
 
-        success_url: `${appUrl}/item/${listing.id}?checkout=success`,
+        success_url: `${appUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}&listing_id=${listing.id}`,
         cancel_url: `${appUrl}/item/${listing.id}?checkout=cancel`,
 
         metadata: {

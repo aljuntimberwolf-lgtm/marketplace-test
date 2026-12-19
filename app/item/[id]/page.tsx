@@ -9,9 +9,10 @@ import BuyNowButton from "./buy-now-button";
 
 type ListingPageProps = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ checkout?: string }>;
 };
 
-export default function ListingDetailPage({ params }: ListingPageProps) {
+export default function ListingDetailPage({ params, searchParams }: ListingPageProps) {
   return (
     <main className="min-h-screen bg-[#f0f2f5] text-gray-900">
       <header className="sticky top-0 z-40 border-b border-gray-200/80 bg-white/95 backdrop-blur">
@@ -48,7 +49,7 @@ export default function ListingDetailPage({ params }: ListingPageProps) {
         </div>
 
         <Suspense fallback={<ListingDetailFallback />}>
-          <ListingDetail params={params} />
+          <ListingDetail params={params} searchParams={searchParams} />
         </Suspense>
       </div>
     </main>
@@ -83,8 +84,9 @@ function ListingDetailFallback() {
   );
 }
 
-async function ListingDetail({ params }: ListingPageProps) {
+async function ListingDetail({ params, searchParams }: ListingPageProps) {
   const { id } = await params;
+  const { checkout } = await searchParams;
   const supabase = await createClient();
 
   const { data: listing, error } = await supabase
@@ -135,7 +137,31 @@ async function ListingDetail({ params }: ListingPageProps) {
   });
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.85fr)] lg:gap-8">
+    <div className="space-y-6">
+      {checkout === "success" && (
+        <div
+          role="status"
+          className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${
+            listing.status === "sold"
+              ? "border-green-200 bg-green-50 text-green-800"
+              : "border-blue-200 bg-blue-50 text-blue-800"
+          }`}
+        >
+          <i className={`fa-solid ${listing.status === "sold" ? "fa-circle-check" : "fa-clock"} mt-0.5`} aria-hidden="true" />
+          <span>
+            {listing.status === "sold"
+              ? "Payment confirmed. This order has been recorded and the item is marked sold."
+              : "Checkout completed. Confirming payment with Stripe now — refresh in a moment if the item is not marked sold yet."}
+          </span>
+        </div>
+      )}
+      {checkout === "cancel" && (
+        <div role="status" className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <i className="fa-solid fa-circle-info mt-0.5" aria-hidden="true" />
+          <span>Checkout was canceled. Your payment was not completed.</span>
+        </div>
+      )}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.85fr)] lg:gap-8">
       <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
         <div className="flex min-h-[320px] items-center justify-center overflow-hidden rounded-xl bg-[#f7f8fa] sm:min-h-[560px]">
           {listing.image_url ? (
@@ -247,6 +273,7 @@ async function ListingDetail({ params }: ListingPageProps) {
           />
         </section>
       </aside>
+      </div>
     </div>
   );
 }
