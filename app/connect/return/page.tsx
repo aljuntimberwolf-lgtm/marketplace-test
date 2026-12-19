@@ -5,7 +5,7 @@ export default function ConnectReturnPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-100 px-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-sm">
-        <div className="mb-4 text-5xl">🎉</div>
+        <div className="mb-4 text-4xl font-bold text-[#1877f2]">^_^</div>
 
         <h1 className="text-2xl font-bold text-gray-900">
           Onboarding Submitted!
