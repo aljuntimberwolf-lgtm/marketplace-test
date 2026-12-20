@@ -8,6 +8,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 const PLATFORM_FEE_PERCENT = 10;
 
 export async function POST(request: NextRequest) {
+  let appUrl: string | undefined;
+
   try {
     const body = await request.json();
     const listingId = String(body.listingId || "").trim();
@@ -27,7 +29,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const appUrl = getAppUrl(request);
+    appUrl = getAppUrl(request);
 
     // Get listing details.
     const { data: listing, error: listingError } = await supabaseAdmin
@@ -185,7 +187,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ url: session.url });
   } catch (error) {
-    console.error("Stripe checkout error:", error);
+    console.error("Stripe checkout error:", error, { appUrl });
 
     const message =
       error instanceof Stripe.errors.StripeError

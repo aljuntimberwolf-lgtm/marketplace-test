@@ -5,6 +5,8 @@ import { getAppUrl } from "@/lib/app-url";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export async function POST(request: NextRequest) {
+  let appUrl: string | undefined;
+
   try {
     const body = await request.json();
     const email = String(body.email || "").trim().toLowerCase();
@@ -16,7 +18,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const appUrl = getAppUrl(request);
+    appUrl = getAppUrl(request);
 
     // Check whether this seller already has a connected account.
     const { data: existingAccount, error: lookupError } =
@@ -87,7 +89,7 @@ export async function POST(request: NextRequest) {
       url: accountLink.url,
     });
   } catch (error) {
-    console.error("Stripe Connect onboarding error:", error);
+    console.error("Stripe Connect onboarding error:", error, { appUrl });
 
     return NextResponse.json(
       { error: "Unable to start Stripe onboarding." },
