@@ -1,6 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import stripe from "@/lib/stripe";
+import { getAppUrl } from "@/lib/app-url";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export async function POST(request: NextRequest) {
@@ -15,13 +16,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const configuredAppUrl = process.env.APP_URL;
-
-    if (!configuredAppUrl) {
-      throw new Error("Missing APP_URL environment variable.");
-    }
-
-    const appUrl = configuredAppUrl.replace(/\/+$/, "");
+    const appUrl = getAppUrl(request);
 
     // Check whether this seller already has a connected account.
     const { data: existingAccount, error: lookupError } =

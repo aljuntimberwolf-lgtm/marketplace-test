@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import stripe from "@/lib/stripe";
+import { getAppUrl } from "@/lib/app-url";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 const PLATFORM_FEE_PERCENT = 10;
@@ -26,13 +27,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const configuredAppUrl = process.env.APP_URL;
-
-    if (!configuredAppUrl) {
-      throw new Error("Missing APP_URL environment variable.");
-    }
-
-    const appUrl = configuredAppUrl.replace(/\/+$/, "");
+    const appUrl = getAppUrl(request);
 
     // Get listing details.
     const { data: listing, error: listingError } = await supabaseAdmin
