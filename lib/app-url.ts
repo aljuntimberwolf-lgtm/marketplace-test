@@ -8,21 +8,30 @@ const LOCAL_HOSTNAMES = new Set([
   "[::1]",
 ]);
 
-function isLocalUrl(value: string) {
+function parseConfiguredUrl(value: string) {
   try {
-    return LOCAL_HOSTNAMES.has(new URL(value).hostname);
+    const url = new URL(value);
+
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return null;
+    }
+
+    return url;
   } catch {
-    return false;
+    return null;
   }
 }
 
 export function getAppUrl(request: NextRequest) {
   const configured = process.env.APP_URL?.trim();
+  const parsed = configured ? parseConfiguredUrl(configured) : null;
 
   // A leftover localhost APP_URL would send buyers to their own machine.
   // Ignore it when running on Vercel and fall back to the real domain.
-  if (configured && !(process.env.VERCEL && isLocalUrl(configured))) {
-    return configured.replace(/\/+$/, "");
+  // Also normalize to the origin so an accidental path (e.g. /api/stripe/checkout)
+  // cannot corrupt the Stripe redirect URLs.
+  if (parsed && !(process.env.VERCEL && LOCAL_HOSTNAMES.has(parsed.hostname))) {
+    return parsed.origin;
   }
 
   // Vercel provides the stable production domain at runtime.
