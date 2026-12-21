@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { syncPaidCheckout } from "@/lib/orders";
 
 export const instant = false;
 
@@ -49,6 +50,10 @@ async function SuccessContent({ searchParams }: SuccessPageProps) {
   }
 
   if (sessionId) {
+    // Verify with Stripe directly so payment shows as paid even if the
+    // webhook has not arrived yet.
+    await syncPaidCheckout(sessionId);
+
     const { data } = await supabaseAdmin
       .from("orders")
       .select("payment_status, amount, platform_fee, currency")
