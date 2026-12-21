@@ -21,9 +21,11 @@ export async function syncPaidCheckout(sessionId: string) {
     }
 
     const session = order.stripe_account_id
-      ? await stripe.checkout.sessions.retrieve(sessionId, {
-          stripeAccount: order.stripe_account_id,
-        })
+      ? await stripe.checkout.sessions.retrieve(
+          sessionId,
+          {},
+          { stripeAccount: order.stripe_account_id }
+        )
       : await stripe.checkout.sessions.retrieve(sessionId);
 
     if (session.payment_status !== "paid") {
